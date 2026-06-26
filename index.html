@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traveloop - Welcome</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex">
+
+    <div class="hidden lg:block lg:w-1/2 relative overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?w=1200&q=80" alt="Hot air balloons in Cappadocia" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div>
+        <div class="absolute bottom-12 left-12 right-12">
+            <h2 class="text-4xl font-extrabold text-white mb-4">Your next great adventure awaits.</h2>
+            <p class="text-lg text-slate-200">Plan multi-city itineraries, discover world-class destinations, and manage your budget effortlessly.</p>
+        </div>
+    </div>
+
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12">
+        <div class="w-full max-w-md bg-white p-10 rounded-3xl shadow-2xl border border-slate-100">
+            
+            <div class="mb-10 text-center">
+                <h1 class="text-4xl font-extrabold text-blue-600 tracking-tight mb-2">Traveloop<span class="text-orange-500">.</span></h1>
+                <p class="text-slate-500 font-medium">Welcome back! Please enter your details.</p>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="text-sm font-bold text-slate-700 block mb-2">Full Name <span class="text-slate-400 font-normal">(For New Accounts)</span></label>
+                    <input type="text" id="fullName" placeholder="e.g. John Louis" class="w-full p-4 bg-slate-50 text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 border border-slate-200 transition-shadow hover:shadow-sm">
+                </div>
+                <div>
+                    <label class="text-sm font-bold text-slate-700 block mb-2">Email Address</label>
+                    <input type="email" id="email" placeholder="hello@traveloop.com" class="w-full p-4 bg-slate-50 text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 border border-slate-200 transition-shadow hover:shadow-sm">
+                </div>
+                <div>
+                    <label class="text-sm font-bold text-slate-700 block mb-2">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" class="w-full p-4 bg-slate-50 text-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 border border-slate-200 transition-shadow hover:shadow-sm">
+                </div>
+            </div>
+
+            <div id="messageBox" class="hidden mt-6 p-4 rounded-xl text-sm font-medium text-center"></div>
+
+            <div class="mt-8 space-y-4">
+                <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                    Sign In
+                </button>
+                
+                <div class="relative flex items-center py-2">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink-0 mx-4 text-slate-400 text-sm font-medium">or</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <button onclick="handleSignup()" class="w-full bg-white hover:bg-slate-50 text-blue-600 font-bold py-4 px-4 rounded-xl border-2 border-blue-100 hover:border-blue-200 transition-all">
+                    Create New Account
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const supabaseUrl = 'https://okgjyeffqnpnggcbdhpj.supabase.co'; 
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2p5ZWZmcW5wbmdnY2JkaHBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNzQ4MTgsImV4cCI6MjA5Mzk1MDgxOH0.aLQ1MFc4ttGbfOD9_R5BOas8_zk9KOuNh_uX6tuB8fQ';
+        
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        const nameInput = document.getElementById('fullName');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const messageBox = document.getElementById('messageBox');
+
+        function showMessage(text, isError) {
+            messageBox.textContent = text;
+            messageBox.classList.remove('hidden', 'bg-red-50', 'text-red-600', 'bg-emerald-50', 'text-emerald-600');
+            if (isError) {
+                messageBox.classList.add('bg-red-50', 'text-red-600');
+            } else {
+                messageBox.classList.add('bg-emerald-50', 'text-emerald-600');
+            }
+        }
+
+        async function handleSignup() {
+            if(!emailInput.value || !passwordInput.value || !nameInput.value) {
+                showMessage("Please enter your name, email, and password to sign up.", true);
+                return;
+            }
+            
+            showMessage("Creating account...", false);
+            
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: emailInput.value,
+                password: passwordInput.value,
+                options: {
+                    data: {
+                        full_name: nameInput.value
+                    }
+                }
+            });
+
+            if (error) {
+                showMessage(error.message, true);
+            } else {
+                showMessage("Success! You can now sign in.", false);
+            }
+        }
+
+        async function handleLogin() {
+            if(!emailInput.value || !passwordInput.value) {
+                showMessage("Please enter both email and password.", true);
+                return;
+            }
+
+            showMessage("Signing in...", false);
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: emailInput.value,
+                password: passwordInput.value,
+            });
+
+            if (error) {
+                showMessage(error.message, true);
+            } else {
+                showMessage("Welcome back! Redirecting...", false);
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 800);
+            }
+        }
+    </script>
+</body>
+</html>
